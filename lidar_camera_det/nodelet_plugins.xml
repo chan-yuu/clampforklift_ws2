@@ -1,0 +1,8 @@
+<library path="liblidar_camera_det">
+    <class name="lidar_camera_det/PoseDetector" type="lidar_camera_det::PoseDetector" base_class_type="nodelet::Nodelet">
+        <description>
+            CameraNode nodelet for capturing and publishing camera images using OpenCV.
+        </description>
+    </class>
+</library>
+

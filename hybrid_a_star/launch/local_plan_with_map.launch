@@ -1,0 +1,9 @@
+<launch>
+
+    <rosparam file="$(find local_plan)/config/planner_params.yaml" command="load"/>
+    <include file="$(find local_plan)/launch/local_map.launch" />
+
+    <node pkg="local_plan" type="local_planning" name="local_plan" output="screen">
+    </node>
+    
+</launch>

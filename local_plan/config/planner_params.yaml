@@ -1,0 +1,18 @@
+planner:
+  steering_angle: 40
+  steering_angle_discrete_num: 1
+  wheel_base: 1.75
+  segment_length: 1
+  segment_length_discrete_num: 5
+  steering_penalty: 2
+  reversing_penalty: 1
+  steering_change_penalty: 4
+  angle_penalty: 0
+  shot_distance: 8
+  vehicle_length: 1
+  vihcle_width: 0.5
+  vehicle_rear_axle_to_tailstock: 0.6
+  is_camera: false
+  length_to_car: 2.0
+  dis_to_pallet_to_stop_planning: 4.0
+

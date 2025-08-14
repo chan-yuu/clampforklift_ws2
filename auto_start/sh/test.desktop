@@ -1,0 +1,8 @@
+[Desktop Entry]
+Name=Start Turtlesim
+Comment=Start the turtlesim node in ROS
+Exec=/bin/bash -c "/home/cyun/forklift_sim_ws3/test_desktop.sh"
+Icon=/home/cyun/forklift_sim_ws3/ICON.png
+Terminal=false
+Type=Application
+Categories=Application;

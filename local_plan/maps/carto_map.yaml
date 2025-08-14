@@ -1,0 +1,6 @@
+image: /home/cyun/carto_map.pgm
+resolution: 1.050000
+origin: [0, 0, 0.0]
+negate: 0
+occupied_thresh: 0.15
+free_thresh: 0.196

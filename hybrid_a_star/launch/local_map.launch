@@ -1,0 +1,9 @@
+<launch>
+    <param name="map_width" value="30.0"/>
+    <param name="map_height" value="30.0"/>
+    <param name="resolution" value="0.2"/>
+    <param name="front_axle_frame" value="front_axle"/>
+    
+    <node name="local_map_pub" pkg="local_plan" type="local_map_pub" output="screen">
+    </node>
+</launch>

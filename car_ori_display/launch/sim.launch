@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<launch>
+
+    <!-- add 10.11 -->
+	<arg name="roboname" default="clampfork"/>
+  	<param name="robot_description" command="$(find xacro)/xacro '$(find forklift_description)/urdf/real_clamp_fork9.13.xacro' roboname:=$(arg roboname)" />
+
+	<node pkg="robot_state_publisher" type="robot_state_publisher" name="robot_state_publisher">
+		<param name="publish_frequency" value="100"/>
+		<param name="use_tf_static" value="true"/>
+	</node>
+
+	<!-- <node pkg="rviz" name="rviz_urdf" type="rviz" args="-d $(find forklift_description)/rviz/clamp.rviz"/> -->
+
+	<!-- <include file="$(find map_load)/launch/map_loader.launch"/> -->
+
+    <rosparam command="load" file="$(find car_ori_display)/config/vehicleParams.yaml"/>
+    <!-- can消息反馈 -->
+    <!-- <node pkg="control" type="can_feedback" name="can_feedback" />
+    <node pkg="control" type="can_pub" name="can_pub" output="screen"/> -->
+    <rosparam command="load" file="$(find car_ori_display)/config/electric_fence_config.yaml"/>
+	<!-- 电子围栏 -->
+	<node pkg="car_ori_display" type="electric_fence.py" name="electric_fence" output="screen"/>
+
+	<!-- 在自己电脑上显示我们的画面会不会更好！！！！ -->
+    <node pkg="rviz" type="rviz" name="rviz_ui" args="-d $(find car_ori_display)/rviz/display.rviz"/>
+	<!-- 故障检测 -->
+	<node pkg="car_ori_display" type="fault_diagnosis.py" name="fault_diagnosis" >
+	</node>
+
+</launch>

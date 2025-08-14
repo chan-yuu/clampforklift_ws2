@@ -1,0 +1,7 @@
+<launch>
+
+    <include file="$(find rslidar_sdk)/launch/start.launch" />
+    <include file="$(find livox_ros_driver2)/launch/rviz_mixed.launch" />
+    <include file="$(find lslidar_driver)/launch/lslidar_ch128x1.launch" />
+
+</launch>

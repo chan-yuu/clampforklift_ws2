@@ -1,0 +1,12 @@
+<launch>
+  
+  <!-- 定义参数，决定使用哪个输入源 -->
+  <!-- <param name="workspace_path" value="/home/cyun/10.13_ws" /> -->
+  
+  <param name="workspace_path" value="/home/nvidia/clamp_forklift_ws2" />
+  <param name="debug_mode" value="false" />
+
+  <node name="auto_start" pkg="auto_start" type="forklift_start.py" output="screen">
+  </node>
+  
+</launch>

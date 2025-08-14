@@ -1,0 +1,32 @@
+# ros stream 
+# "\033[31m"  红色 
+# "\033[32m"  绿色  
+# "\033[33m"  黄色 
+# "\033[34m"  蓝色
+
+algorothm_hz : 30
+enable_distortion_rectify : true
+debug_mode : false
+
+device_info : 
+  id : 0
+  image_width : 1920
+  image_height : 1080 
+
+
+sub_topic_name:
+  camera_state : /camera_state
+
+pub_topic_name:
+  rgb_image : /camera/color/image_raw 
+  camera_info : /camera/color/camera_info
+
+camera_params :
+  fx : 1013.224114
+  cx : 914.976787
+  fy : 1008.874971
+  cy : 484.054597
+  ra_distortion1 : -0.334208 
+  ra_distortion2 : 0.093571
+  tan_distortion1 : -0.004879
+  tan_distortion2 : 0.005009

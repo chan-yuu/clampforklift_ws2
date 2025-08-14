@@ -1,0 +1,23 @@
+{
+  "configurations": [
+    {
+      "browse": {
+        "databaseFilename": "${default}",
+        "limitSymbolsToIncludedHeaders": false
+      },
+      "includePath": [
+        "/home/jkroly/Jkroly/Code/Truck/TrayDetect/devel/include/**",
+        "/opt/ros/noetic/include/**",
+        "/home/jkroly/Jkroly/Code/Truck/TrayDetect/src/tray_detect/lidar_det/include/**",
+        "/home/jkroly/Jkroly/Code/Truck/TrayDetect/src/tray_detect/rs_deliver/include/**",
+        "/usr/include/**"
+      ],
+      "name": "ROS",
+      "intelliSenseMode": "gcc-x64",
+      "compilerPath": "/usr/bin/gcc",
+      "cStandard": "gnu11",
+      "cppStandard": "c++14"
+    }
+  ],
+  "version": 4
+}

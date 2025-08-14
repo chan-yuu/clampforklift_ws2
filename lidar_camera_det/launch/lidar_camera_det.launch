@@ -1,0 +1,12 @@
+<launch>
+  <!-- Load parameters from yaml file -->
+  <rosparam file="$(find lidar_camera_det)/config/lidar_camera_det_params.yaml" command="load" />
+
+  <!-- <include file="$(find lslidar_driver)/launch/lslidar_ch128x1.launch" /> -->
+
+  <!-- Launch your PCL filter node -->
+  <node name="lidar_camera_det_nodelet" pkg="nodelet" type="nodelet" args="load lidar_camera_det/PoseDetector camera_nodelet_manager" output="screen" required="false" respawn="false"></node>
+
+  <param name ="conf_path" type="string" value="$(find lidar_camera_det)/config/lidar_camera_det_params.yaml"/>/
+</launch>
+

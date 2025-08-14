@@ -1,0 +1,17 @@
+{
+    "python.autoComplete.extraPaths": [
+        "/home/nvidia/install_ws/ws_livox/devel/lib/python3/dist-packages",
+        "/home/nvidia/install_ws/camera_ws/devel/lib/python3/dist-packages",
+        "/home/nvidia/forklift_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages"
+    ],
+    "python.analysis.extraPaths": [
+        "/home/nvidia/install_ws/ws_livox/devel/lib/python3/dist-packages",
+        "/home/nvidia/install_ws/camera_ws/devel/lib/python3/dist-packages",
+        "/home/nvidia/forklift_ws/devel/lib/python3/dist-packages",
+        "/opt/ros/noetic/lib/python3/dist-packages"
+    ],
+    "files.associations": {
+        "variant": "cpp"
+    }
+}

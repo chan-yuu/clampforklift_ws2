@@ -1,0 +1,59 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>lidar_camera_det</name>
+  <version>0.0.0</version>
+  <description>The lidar_camera_det package</description>
+
+  <!-- Maintainer -->
+  <maintainer email="jkroly@todo.todo">jkroly</maintainer>
+
+  <!-- License -->
+  <license>TODO</license>
+
+  <!-- Buildtool dependencies -->
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- Build dependencies -->
+  <build_depend>roscpp</build_depend>
+  <build_depend>rospy</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>roslib</build_depend>
+  <build_depend>nodelet</build_depend> <!-- 添加 Nodelet 依赖 -->
+  <build_depend>pluginlib</build_depend> <!-- 添加 Pluginlib 依赖 -->
+  <build_depend>cv_bridge</build_depend>
+  <build_depend>car_interfaces</build_depend>
+  <build_depend>image_transport</build_depend>
+  <build_depend>tf2</build_depend>
+  <build_depend>tf2_ros</build_depend>
+  <build_depend>visualization_msgs</build_depend>
+  <build_depend>nav_msgs</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>eigen3_catkin</build_depend>
+  <build_depend>pcl_ros</build_depend>
+  <build_depend>openmp</build_depend>
+
+  <!-- Execution dependencies -->
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>roslib</exec_depend>
+  <exec_depend>nodelet</exec_depend> <!-- 添加 Nodelet 依赖 -->
+  <exec_depend>pluginlib</exec_depend> <!-- 添加 Pluginlib 依赖 -->
+  <exec_depend>cv_bridge</exec_depend>
+  <exec_depend>car_interfaces</exec_depend>
+  <exec_depend>image_transport</exec_depend>
+  <exec_depend>tf2</exec_depend>
+  <exec_depend>tf2_ros</exec_depend>
+  <exec_depend>visualization_msgs</exec_depend>
+  <exec_depend>nav_msgs</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>eigen3_catkin</exec_depend>
+  <exec_depend>pcl_ros</exec_depend>
+  <exec_depend>openmp</exec_depend>
+
+  <!-- Export dependencies and plugin description -->
+  <export>
+    <nodelet plugin="${prefix}/nodelet_plugins.xml"/> <!-- 注册 Nodelet 插件 -->
+    <!-- 其他工具可以在此处添加更多信息 -->
+  </export>
+</package>

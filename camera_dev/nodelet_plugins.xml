@@ -1,0 +1,8 @@
+<library path="libcamera_dev">
+    <class name="camera_dev/CameraNode" type="camera_dev::CameraNode" base_class_type="nodelet::Nodelet">
+        <description>
+            CameraNode nodelet for capturing and publishing camera images using OpenCV.
+        </description>
+    </class>
+</library>
+

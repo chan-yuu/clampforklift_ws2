@@ -1,0 +1,8 @@
+<launch>
+
+  <param name="debug_mode" value="false" />
+
+  <node name="auto_start" pkg="auto_start" type="auto_mapping.py" >
+  </node>
+  
+</launch>

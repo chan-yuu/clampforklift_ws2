@@ -1,0 +1,18 @@
+<launch>
+  <!-- 加载参数 -->
+  <rosparam file="$(find camera_dev)/config/camera_dev_params.yaml" command="load" />
+  <group ns="camera/color/image_raw">
+    <rosparam param="disable_pub_plugins">
+      - 'image_transport/compressed'
+      - 'image_transport/compressedDepth'
+      - 'image_transport/theora'
+    </rosparam>
+  </group>
+
+  <!-- Nodelet manager -->
+  <node name="camera_nodelet_manager" pkg="nodelet" type="nodelet" args="manager" output="screen" required="false" respawn="false"/>
+
+  <!-- Camera nodelet -->
+  <node name="camera_nodelet" pkg="nodelet" type="nodelet" args="load camera_dev/CameraNode camera_nodelet_manager" output="screen" required="false" respawn="false">
+  </node>
+</launch>

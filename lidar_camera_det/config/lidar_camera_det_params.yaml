@@ -1,0 +1,242 @@
+# ros stream 
+# "\033[31m"  红色 
+# "\033[32m"  绿色  
+# "\033[33m"  黄色 
+# "\033[34m"  蓝色
+#      使用deepesort目标跟踪后的 rect 跟踪效果 不如 yolov5原来的效果好 会丢失识别的类别
+#      发布msg 坐标系为velo_link                        搞定
+#      雷达的高度 和 俯仰角 确定俯仰角是小角度 给的是 0-1667反馈值 mm  然后往前6度 往后12度   0-6度 负值  0-12度正值 高度 11-4482
+algorothm_hz : 15
+calculate_pose_time_sleep : 0  # us
+debug_mode : false
+sim_mode : true
+
+architecture_arm64 : true
+
+omp_threads_num : 2
+
+sub_topic_name:
+  # realsense
+  rgb_image : /camera/color/image_raw 
+  # lslidar
+  points : /lslidar_point_cloud 
+  location : /odom #/dis_odom #/rear_odom
+  fy_state : /fy_state # 俯仰
+  updown_state : /updown_state  # 升降
+  clamp_state : /clamp_state    # 宽度
+  algorithm_state : /camera_task
+  points_157 : /livox/lidar_192_168_1_157
+
+# deepsort 20  yolov8 120 其中畸变矫正100  videocapture 60 pcl 40
+pub_topic_name:
+  rgb_image : /lidar_camera_det/rgb_image
+  undistorted_rgb_image : /lidar_camera_det/undistorted_rgb_image
+  yolo_image : /lidar_camera_det/image_cropped
+  deepsort_image : /lidar_camera_det/deep_sort
+  pose_det : /lidar_camera_det/detections
+  target_points : /lidar_camera_det/target_points
+  target_marker : /lidar_camera_det/target_marker
+  bales_num_pub : /bales_num_in_camera_service
+  fusion_det_task : /fusion_det_task
+
+
+yolo_engine_path_arm64 : "/home/nvidia/clamp_forklift_ws2/modle/cotton121finalv2arm64.engine"
+yolo_engine_path : "/home/jkroly/Jkroly/Code/Truck/TrayDetect/modle/cotton121final.engine"
+
+deepsort_engine_path_arm64 : "/home/nvidia/clamp_forklift_ws2/modle/deepsortarm64.engine"
+deepsort_engine_path : "/home/jkroly/Jkroly/Code/Truck/TrayDetect/modle/deepsort.engine"
+
+rbg_image_data_subscribe_mode : 0 #0 ros 1 videocapture 
+
+yolo_detect : 
+  enable_yolo : true
+  yolo_score_minimum : 0.5
+  enable_deepsort : false
+
+lidar_camera_pose_calculate :
+  enable : true
+  enbale_cal : false
+  csv_file_name : detect_results.csv
+  enable_write_csv : false
+  enable_radian : true
+  enable_map_coor : true
+  enable_bales_num_call : true
+  sync_image_lidar_location : 
+    enable : true
+    hz : 10
+  min_detect_distance : 1 # m
+  filter : 
+    enable : true
+    voxelgrid: 
+      x : 0.05
+      y : 0.1
+      z : 0.05
+
+    # 激光雷达初始朝→为正
+    # velo coord x=forward y=left z=up
+    # lslidar coord x=right y=forward z=up 绕z轴旋转 逆时针旋转90  为正值
+    passthrough_x:
+      type : 'x'
+      min : -9
+      max : 7
+    # 直通滤波 裁减点云水平距离
+    # 激光雷达初始朝前 为正
+    passthrough_y:
+      type : 'y'
+      min : 1.30
+      max : 10
+    #Distance 10.000000m x range:15.010940 -15.354204, z range :1.873741 -1.217934 !
+    #Distance 5.000000m x range:7.713783 -8.814023, z range :0.811856 -1.217935 !
+    # 直通滤波 裁剪点云竖直距离
+    passthrough_z:
+      type : 'z'
+      min : -1.5
+      max : 1.5
+
+    ground_filter_d : 0.1
+    
+lidar_rect_calculate:
+  enable : false
+  type : 2 #1 棉包在雷达前方 2 棉包在雷达右方 
+  enbale_cal : false
+  csv_file_name : detect_results.csv
+  enable_write_csv : false
+  enable_radian : true
+  enable_map_coor : false
+  min_detect_distance : 1 # m
+  filter_segment_cloud :
+    min_x_pose : 1.8srv.request.x = mediean_object.x;
+                srv.request.y = mediean_object.y;
+                srv.request.z
+    min_y_length : 0.2  #0.4 #棉包在雷达前面
+    min_z_length : 0.2
+    cut_x_length : 0.15
+    cut_y_length : 0.6
+    segment_y_length : 0.85
+    segment_z_length : 0.4         # 切片高度长度
+    segment_z_cond_length : 0.5    # 是否满足高度长度切片
+    segement_y_tolerance : 0.1      # z轴切片时 有效切片点 距离突破阈值
+    segement_x_tolerance : 0.1
+  filter :
+    enable : true
+    voxelgrid: 
+      x : 0.02
+      y : 0.05
+      z : 0.05
+    passthrough_x:
+      type : 'x'
+      min : 0 #3.1
+      max : 7
+    passthrough_y:
+      type : 'y'
+      min : -4
+      max : 4
+    passthrough_z:
+      type : 'z'
+      min : -2.85
+      max : 5
+    ground_filter_d : 0.1 #0.1
+    passthrought_z_groud_tolerance : 0.18
+    euclidean_cluster : 
+      tolerance : 0.1 #0.04 # 最大3cm
+      min_size : 2000  # 完整正面侧面情况778个点
+      max_size : 50000
+    boundary_extraction :
+      normal_search_radius :  0.1 #0.04
+      search_point_num : 150
+      angle_tolerance : 0.8
+
+
+# 被检测物体尺寸单位 m
+target_size_params:
+  length : 1.34
+  width : 0.75
+  height : 0.52
+
+# 发布结果偏移值 根据车辆实际规划控制位置
+# 距离车头的直线距离偏移值
+target_offset_distance : 0.85
+# 车辆左右的偏移值
+target_offset_front_axle_y_offset : -0.15 #0.1
+
+# 供给夹4包筛选包x轴方向的值
+target_stack_tolerance_params :
+  x : 0.2
+  y : 1
+  z : 0.5
+  distance : 0.5
+  x_offset : 0.2
+  y_offset : 0.05
+
+target_bind_tolerance_params :
+  distance : 1.5
+  pitch : 0.4
+  roll : 0.5
+  yaw : 0.8
+
+
+# 相机 x=right y=down z=forward
+camera_params:
+  fx : 1013.224114
+  cx : 914.976787
+  fy : 1008.874971
+  cy : 484.054597
+  ra_distortion1 : -0.334208 
+  ra_distortion2 : 0.093571
+  tan_distortion1 : -0.004879
+  tan_distortion2 : 0.005009
+
+# Pitch（俯仰角）：绕 Y 轴 的旋转。
+# 表示物体绕水平轴的上下倾斜。
+# 正向：通常指物体的前端抬起，后端下降（例如飞机的机头向上）。
+# Roll（滚转角）：绕 X 轴 的旋转。
+# 表示物体绕纵轴的左右倾斜。
+# 正向：通常指物体左侧抬起，右侧下降（例如飞机的左翼向上倾斜）。
+# Yaw（偏航角）：绕 Z 轴 的旋转。
+# 表示物体绕垂直轴的左右转动。
+# 正向：通常指物体的前方向左转动（顺时针看是向左转动）。
+# 雷达 x=right y=forward z=up
+lidar_params:
+  pitch : 0.191545
+  pitch_rotate : 1  # 0 负值 1 正
+
+  roll : 0
+  roll_rotate : 1  # 0 负值 1 正
+
+  yaw : 0
+  yaw_rotate : 1  # 0 负值 1 正
+
+  # 车辆前轴中心
+  x : 0 #0.6 
+  y : 0
+  z : 0.99 #0.865  #原始雷达距离车辆前轴中心高度 0.645 
+  # x=forward y=left z=up
+  
+
+# 从ls雷达坐标系到相机坐标系的转换
+lidar_camera_params:
+  # rotation_matrix : [0.999987, 0.00402179, -0.00297346, -0.00359198, 0.163801, -0.986487, -0.00348052, 0.986486,  0.163814]
+  # translation_matrix : [-0.0123378, 0.0937969, -0.0216739]
+  rotation_matrix : [0.999804, 0.0196972, -0.00180263, -0.0049704, 0.16199, -0.98678, -0.0191449, 0.986596, 0.162057]
+  translation_matrix : [-0.0123378, 0.230731, 0.134929]
+
+# ls雷达坐标系到rs雷达坐标系的转换 此时夹报板最低位
+lslidar_rslidar_params:
+  # rotation_matrix : [-0.0130667, 0.970853, 0.194352, -0.988916, -0.0165392, 0.0130461, 0.015439, -0.19461, 0.969582]
+  # translation_matrix : [1.62698, 0.0135983, -1.50539]
+  rotation_matrix : [0.0228937, 0.977329, 0.157488, -0.988877, 0.0211835, 0.00848328, 0.00438093, -0.158141, 0.976306]
+  translation_matrix : [1.6197, 0.027368, -1.56103]
+
+lidar157_rslidar_params:
+  # rotation_matrix : [0.0339488, -0.989085, 0.0295436, -0.988372, -0.0339941, -0.0193436, 0.0196506, -0.0278809, -0.988539]
+  # rotation_matrix : [0.0340532, -0.989085, 0.0294232, -0.988434, -0.0339941, -0.0158434, 0.0161498, -0.0278809, -0.988603]
+  # rotation_matrix : [0.0348478, -0.989085, 0.0284776, -0.988497, -0.0339941, 0.0112864, -0.0109847, -0.0278809, -0.988673]
+  # translation_matrix : [1.50284, -0.422033, -1.21458]
+  # rotation_matrix : [0.0469277, -0.988278, 0.0376111, -0.987953, -0.0469289, -0.0144727, 0.0155373, -0.0359084, -0.988329]
+  #translation_matrix : [1.52094, -0.414848, -1.40245]
+  rotation_matrix : [0.0349254, -0.988775, 0.0376111, -0.98845, -0.0349306, -0.0144727, 0.0151002, -0.0360944, -0.988329]
+  translation_matrix : [1.52019,-0.354628, -1.4011]
+
+sensor_data :
+  pitch_trip : 1666.5
+  height_unit : 1000.0
