@@ -1,0 +1,8 @@
+<launch>
+  <node pkg="lidar2camera" type="run_lidar2camera" name="lidar2camera_node" output="screen">
+    <param name="image_path" value="$(find lidar2camera)/data/0.png" />
+    <param name="pcd_path" value="$(find lidar2camera)/data/0.pcd" />
+    <param name="intrinsic_json" value="$(find lidar2camera)/data/center_camera-intrinsic.json" />
+    <param name="extrinsic_json" value="$(find lidar2camera)/data/top_center_lidar-to-center_camera-extrinsic.json" />
+  </node>
+</launch>

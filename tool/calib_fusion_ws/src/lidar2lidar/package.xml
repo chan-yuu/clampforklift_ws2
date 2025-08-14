@@ -1,0 +1,27 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>lidar2lidar</name>
+  <version>0.0.1</version>
+  <description>The lidar2lidar package</description>
+
+  <maintainer email="your_email@example.com">Your Name</maintainer>
+  <license>BSD</license>
+
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <depend>roscpp</depend>
+  <depend>sensor_msgs</depend>
+  <depend>std_msgs</depend>
+  <depend>pcl_ros</depend>
+  <depend>pcl_conversions</depend>
+
+  <build_depend>Boost</build_depend>
+  <build_depend>Pangolin</build_depend>
+  <build_depend>PCL</build_depend>
+  <build_depend>OpenCV</build_depend>
+
+  <exec_depend>Boost</exec_depend>
+  <exec_depend>Pangolin</exec_depend>
+  <exec_depend>PCL</exec_depend>
+  <exec_depend>OpenCV</exec_depend>
+</package>

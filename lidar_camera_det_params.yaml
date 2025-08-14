@@ -1,0 +1,157 @@
+# ros stream 
+# "\033[31m"  红色 
+# "\033[32m"  绿色  
+# "\033[33m"  黄色 
+# "\033[34m"  蓝色
+#      使用deepesort目标跟踪后的 rect 跟踪效果 不如 yolov5原来的效果好 会丢失识别的类别
+#      发布msg 坐标系为velo_link                        搞定
+#      雷达的高度 和 俯仰角 确定俯仰角是小角度 给的是 0-1667反馈值 mm  然后往前6度 往后12度   0-6度 负值  0-12度正值 高度 11-4482
+algorothm_hz : 15
+calculate_pose_time_sleep : 0  # us
+debug_mode : false
+sim_mode : false
+
+architecture_arm64 : true
+
+omp_threads_num : 2
+
+sub_topic_name:
+  # realsense
+  rgb_image : /camera/color/image_raw 
+  # lslidar
+  points : /lslidar_point_cloud
+  location : /odom
+  fy_state : /fy_state
+  updown_state : /updown_state
+  algorithm_state : /camera_task
+
+# deepsort 20  yolov8 120 其中畸变矫正100  videocapture 60 pcl 40
+pub_topic_name:
+  rgb_image : /lidar_camera_det/rgb_image
+  undistorted_rgb_image : /lidar_camera_det/undistorted_rgb_image
+  yolo_image : /lidar_camera_det/image_cropped
+  deepsort_image : /lidar_camera_det/deep_sort
+  pose_det : /lidar_camera_det/detections
+  target_points : /lidar_camera_det/target_points
+  target_marker : /lidar_camera_det/target_marker
+  bales_num_pub : /bales_num_in_camera_service
+
+
+yolo_engine_path_arm64 : "/home/nvidia/clamp_forklift_ws/modle/cotton121arm64.engine"
+yolo_engine_path : "/home/jkroly/Jkroly/Code/Truck/TrayDetect/modle/cottonv2.engine"
+
+deepsort_engine_path_arm64 : "/home/nvidia/clamp_forklift_ws/modle/deepsortarm64.engine"
+deepsort_engine_path : "/home/jkroly/Jkroly/Code/Truck/TrayDetect/modle/deepsort.engine"
+
+rbg_image_data_subscribe_mode : 0 #0 ros 1 videocapture 
+enable_yolo : true
+enable_deepsort : true
+lidar_camera_pose_caluculate :
+  enable : true
+  enable_filter : true
+  csv_file_name : detect_results.csv
+  enable_write_csv : false
+  enable_radian : true
+  min_detect_distance : 4.5 # m
+
+# 被检测物体尺寸单位 m
+target_size_params:
+  length : 1.34
+  width : 0.75
+  height : 0.52
+target_offset_distance : 0.5
+
+# 相机 x=right y=down z=forward
+camera_params:
+  fx : 1013.224114
+  cx : 914.976787
+  fy : 1008.874971
+  cy : 484.054597
+  ra_distortion1 : -0.334208 
+  ra_distortion2 : 0.093571
+  tan_distortion1 : -0.004879
+  tan_distortion2 : 0.005009
+
+  # 外参
+  pitch_rotate : 1 # 0 负值 1 正
+  pitch_factor : 47.5 #逆时针 绕x轴 旋转11.8989度  -M_PI - M_PI 正值 逆  负值 顺
+  x_offset : 0
+  y_offset : 1.095 #1.54
+  z_offset : 0
+
+# Pitch（俯仰角）：绕 Y 轴 的旋转。
+# 表示物体绕水平轴的上下倾斜。
+# 正向：通常指物体的前端抬起，后端下降（例如飞机的机头向上）。
+# Roll（滚转角）：绕 X 轴 的旋转。
+# 表示物体绕纵轴的左右倾斜。
+# 正向：通常指物体左侧抬起，右侧下降（例如飞机的左翼向上倾斜）。
+# Yaw（偏航角）：绕 Z 轴 的旋转。
+# 表示物体绕垂直轴的左右转动。
+# 正向：通常指物体的前方向左转动（顺时针看是向左转动）。
+# 雷达 x=right y=forward z=up
+lidar_params:
+  pitch : 0.191545
+  pitch_rotate : 1  # 0 负值 1 正
+
+  roll : 0
+  roll_rotate : 1  # 0 负值 1 正
+
+  yaw : 0
+  yaw_rotate : 1  # 0 负值 1 正
+
+  # 车辆前轴中心
+  x : 0 #0.6 
+  y : 0
+  z : 0.99 #0.865  #原始雷达距离车辆前轴中心高度 0.645 
+  # x=forward y=left z=up
+  map_coor_enable : true
+
+# 从ls雷达坐标系到相机坐标系的转换
+lidar_camera_params:
+  rotation_matrix : [0.999987, 0.00402179, -0.00297346, -0.00359198, 0.163801, -0.986487, -0.00348052, 0.986486,  0.163814]
+  translation_matrix : [ -0.0268474, 0.0937969, -0.0216739]
+
+# ls雷达坐标系到rs雷达坐标系的转换 此时夹报板最低位
+lslidar_rslidar_params:
+  rotation_matrix : [-0.0130667, 0.970853, 0.194352, -0.988916, -0.0165392, 0.0130461, 0.015439, -0.19461, 0.969582]
+  translation_matrix : [1.62698, 0.0135983, -1.50539]
+
+pcl:
+  # 体素滤波
+  # lslidar精度是0.03
+  voxelgrid: 
+    x : 0.05
+    y : 0.1
+    z : 0.05
+
+  # 直通滤波
+  # 直通滤波 裁减点云距离
+  # 激光雷达初始朝→为正
+  # velo coord x=forward y=left z=up
+  # lslidar coord x=right y=forward z=up 绕z轴旋转 逆时针旋转90  为正值
+  passthrough_x:
+    type : 'x'
+    min : -9
+    max : 7
+  # 直通滤波 裁减点云水平距离
+   # 激光雷达初始朝前 为正
+  passthrough_y:
+    type : 'y'
+    min : 1.30
+    max : 10
+  #Distance 10.000000m x range:15.010940 -15.354204, z range :1.873741 -1.217934 !
+  #Distance 5.000000m x range:7.713783 -8.814023, z range :0.811856 -1.217935 !
+   # 直通滤波 裁剪点云竖直距离
+  passthrough_z:
+    type : 'z'
+    min : -1.5
+    max : 1.5
+
+  ground_filter_d : 0.1
+
+sensor_data :
+  pitch_trip : 1666.5
+  height_unit : 1000.0
+# 点云需要严格的限制y轴方向的宽度 避免把墙面等其他不必要的点云引入
+# 点云需要严格的地面分割
+# yolo 采用的yolov5spt模型 在算法中会将得分0.75以下的剔除

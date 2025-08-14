@@ -1,0 +1,11 @@
+<launch>
+  <!-- 启动 lidar2lidar 校准节点 -->
+  <node name="lidar2lidar_calibration_node" pkg="lidar2lidar" type="run_lidar2lidar" output="screen">
+    
+    <!-- 设置 PCD 文件路径和外参 JSON 文件路径 -->
+    <param name="target_pcd_path" value="$(find lidar2lidar)/data/qt.pcd" />
+    <param name="source_pcd_path" value="$(find lidar2lidar)/data/p64.pcd" />
+    <param name="extrinsic_json" value="$(find lidar2lidar)/data/p64-to-qt-extrinsic.json" />
+    
+  </node>
+</launch>
